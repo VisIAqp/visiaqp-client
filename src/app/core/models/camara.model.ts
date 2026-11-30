@@ -8,9 +8,12 @@ export interface Camara {
   tipo: TipoCamara;
   estado: EstadoCamara;
   intervaloMuestreoSeg: number;
+  umbralConfianza?: number | null;
   zonePolygon: [number, number][] | null;
   ultimaConexion: Date | null;
   tieneUrlStream: boolean;
+  rutaVideoEnVivo?: string | null;
+  urlVideoEnVivo?: string | null;
 }
 export interface ConfiguracionCamara {
   nombre: string;
@@ -18,6 +21,8 @@ export interface ConfiguracionCamara {
   tipo: TipoCamara;
   estado: EstadoCamara;
   intervaloMuestreoSeg: number;
+  umbralConfianza: number | null;
   urlStream: string;
+  rutaVideoEnVivo: string;
   zonePolygon: [number, number][] | null;
 }

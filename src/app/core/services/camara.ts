@@ -12,13 +12,20 @@ export class CamaraService {
       .get<CamaraDto[]>('/admin/camaras')
       .pipe(map((rows) => rows.map((d) => this.mapper.camara(d))));
   }
+  obtener(id: number) {
+    return this.api
+      .get<CamaraDto>('/admin/camaras/' + id)
+      .pipe(map((d) => this.mapper.camara(d)));
+  }
   guardar(config: ConfiguracionCamara, id?: number) {
     const body = {
       nombre: config.nombre.trim(),
       tipo: config.tipo,
       estado: config.estado,
       intervalo_muestreo_seg: config.intervaloMuestreoSeg,
+      umbral_confianza: config.umbralConfianza,
       zone_polygon: config.zonePolygon,
+      ruta_video_en_vivo: config.rutaVideoEnVivo.trim() || null,
       ...(!id ? { id_zona: config.zonaId } : {}),
       ...(!id || config.urlStream.trim() ? { url_stream: config.urlStream.trim() } : {}),
     };

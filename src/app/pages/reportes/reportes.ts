@@ -1,16 +1,26 @@
-import { ChangeDetectorRef, Component, HostListener, inject, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, computed, HostListener, inject, OnInit } from '@angular/core';
+import { rangoValido } from '../../core/api/metricas-presentacion';
+import { FiltrosMetricas } from '../../core/models/metricas.model';
+import { GraficosReportes } from './graficos-reportes/graficos-reportes';
 import { IndicatorQuery } from '../../core/api/indicator-query';
+import { ApiState } from '../../shared/api-state/api-state';
+import { AccionesExportacion } from '../../shared/acciones-exportacion/acciones-exportacion';
+import { FiltrosIndicadores } from '../../shared/filtros-indicadores/filtros-indicadores';
 import { IndicatorView } from '../../shared/indicator-view/indicator-view';
+import { OcupacionHistorica } from '../../shared/ocupacion-historica/ocupacion-historica';
 import { createCsv } from '../../core/api/csv';
 @Component({
   selector: 'app-reportes',
-  imports: [CommonModule, IndicatorView],
+  imports: [ApiState, AccionesExportacion, FiltrosIndicadores, IndicatorView, OcupacionHistorica, GraficosReportes],
   providers: [IndicatorQuery],
   templateUrl: './reportes.html',
 })
 export class Reportes implements OnInit {
   readonly history = inject(IndicatorQuery);
+  readonly filtrosGraficos = computed<FiltrosMetricas | null>(() => {
+    const f = this.history.aplicado();
+    return f && rangoValido(f.desde, f.hasta) ? f.consulta : null;
+  });
   private cdr = inject(ChangeDetectorRef);
   printing = false;
   @HostListener('window:beforeprint') beforePrint() {
@@ -25,9 +35,10 @@ export class Reportes implements OnInit {
     this.history.inicializar();
   }
   get exportable() {
-    return (
-      !!this.history.rows.length && !this.history.request.loading() && !this.history.request.error()
-    );
+    return this.history.rows.length > 0 && !this.history.request.loading();
+  }
+  fechaDia(fecha: string) {
+    return fecha.split('-').reverse().join('/');
   }
   exportarCsv() {
     if (!this.exportable) return;
@@ -38,10 +49,14 @@ export class Reportes implements OnInit {
         'Periodo',
         'Inicio (Lima)',
         'Fin (Lima)',
-        'Suma de conteos',
+        'Suma de conteos por ventana',
         'Promedio por ventana',
         'Máximo por ventana',
-        'Nivel',
+        'Ocupación promedio por cámara',
+        'Ocupación máxima en una cámara',
+        'Nivel de ocupación',
+        'Estado de ocupación',
+        'Fuente',
       ],
       ...this.history.rows.map((i) => [
         this.history.nombreZona(i.zonaId),
@@ -51,7 +66,11 @@ export class Reportes implements OnInit {
         i.totalPeatones,
         i.promedioPeatones,
         i.maxPeatones,
-        i.nivelConcentracion,
+        i.promedioPresentes ?? '',
+        i.maxPresentes ?? '',
+        i.nivelOcupacion ?? '',
+        i.estadoOcupacion ?? 'sin_datos',
+        'Transmisiones en vivo',
       ]),
     ];
     const url = URL.createObjectURL(

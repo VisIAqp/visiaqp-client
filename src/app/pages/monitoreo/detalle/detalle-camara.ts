@@ -1,11 +1,11 @@
 import { CommonModule, Location, ViewportScroller } from '@angular/common';
-import { afterNextRender, Component, DestroyRef, inject, Injector, OnInit, signal } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, inject, Injector, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { distinctUntilChanged, filter, map, timer } from 'rxjs';
 import { API_CONFIG } from '../../../core/api/api-config';
 import { addDays, exclusiveEnd, limaToday } from '../../../core/api/dates';
-import { estadoMedicion, mostrarFecha } from '../../../core/api/metricas-presentacion';
+import { estadoMedicion, fechaMetrica, mostrarFecha } from '../../../core/api/metricas-presentacion';
 import { RequestState } from '../../../core/api/request-state';
 import { Auth } from '../../../core/auth/auth';
 import { Procesamiento } from '../../../core/models/analisis.model';
@@ -21,6 +21,8 @@ import { ApiState } from '../../../shared/api-state/api-state';
 import { EstadoCamaraBadge } from '../componentes/estado-camara-badge/estado-camara-badge';
 import { GraficoPronostico } from './grafico-pronostico';
 import { VideoEnVivo } from './video-en-vivo';
+
+const MEDICION_ANTIGUA_MS = 5 * 60_000;
 
 @Component({
   selector: 'app-detalle-camara',
@@ -52,6 +54,11 @@ export class DetalleCamara implements OnInit {
   readonly camara = signal<Camara | null>(null);
   readonly estado = signal<EstadoCamara | null>(null);
   readonly medicion = signal<PuntoSerie | null>(null);
+  private readonly ahora = signal(Date.now());
+  readonly medicionAntigua = computed(() => {
+    const medicion = this.medicion();
+    return !!medicion && this.ahora() - fechaMetrica(medicion.ultima_ventana_fin).getTime() > MEDICION_ANTIGUA_MS;
+  });
   readonly historial = signal<Procesamiento[]>([]);
   readonly pronostico = signal<PronosticoOcupacion | null>(null);
   readonly hrefMonitoreo = this.location.prepareExternalUrl('/monitoreo');
@@ -85,6 +92,7 @@ export class DetalleCamara implements OnInit {
   }
 
   actualizar() {
+    this.ahora.set(Date.now());
     this.cargarCamara();
     if (this.camara()) this.consultarDetalle();
   }

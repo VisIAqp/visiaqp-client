@@ -14,28 +14,41 @@
         <p class="m-0 text-muted">{{ estado()?.nombre_zona ?? 'Zona ' + c.zonaId }}</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <app-estado-camara-badge [estado]="estado()?.estado_operativo"
-          [faltaArea]="c.estado === 'activa' && !c.zonePolygon" [cargando]="actividadRequest.cargaInicial()" />
         <button type="button" (click)="actualizar()"
+          [disabled]="camaraRequest.loading() || actividadRequest.loading()"
           class="ui-focus cursor-pointer rounded-lg border border-solid border-field bg-white px-4 py-2">
           Actualizar
         </button>
       </div>
     </header>
 
-    <app-api-state [error]="actividadRequest.error()" [actualizado]="actividadRequest.actualizado()"
-      (retry)="consultarActividad()" />
-
     <div class="grid gap-4">
-      @if (c.estado === 'activa') {
-        <app-video-en-vivo [url]="c.urlVideoEnVivo ?? null" />
-      }
+      <section class="ui-card min-w-0 p-4 desktop:p-5" aria-labelledby="estado-motor">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="estado-motor" class="m-0">Estado del motor</h3>
+          <app-estado-camara-badge [estado]="estado()?.estado_operativo"
+            [faltaArea]="c.estado === 'activa' && !c.zonePolygon" [cargando]="actividadRequest.cargaInicial()" />
+        </div>
+        <p class="mt-3 mb-0 text-label text-muted">
+          Última imagen procesada · {{ estado()?.ultima_muestra ? fecha(estado()?.ultima_muestra, true) + ' (Lima)' : 'Sin registro' }}
+        </p>
+        <app-api-state [error]="actividadRequest.error()" [actualizado]="actividadRequest.actualizado()"
+          (retry)="consultarActividad()" />
+      </section>
       <section class="ui-card p-4 desktop:p-5" aria-labelledby="ocupacion-camara">
-        <h3 id="ocupacion-camara" class="mt-0">Ocupación de la última transmisión</h3>
+        <h3 id="ocupacion-camara" class="mt-0 mb-2">Ocupación observada</h3>
         <app-api-state [loading]="medicionRequest.cargaInicial()" [error]="medicionRequest.error()"
           [actualizado]="medicionRequest.actualizado()" (retry)="consultarMedicion()" />
         @if (medicion(); as m) {
-          <dl class="m-0 grid gap-3 desktop:grid-cols-3">
+          <p class="mt-0 mb-3 text-label text-muted">
+            Último periodo horario con datos · {{ fecha(m.periodo_inicio) }} a {{ fecha(m.periodo_fin) }} (Lima)
+          </p>
+          @if (medicionAntigua()) {
+            <p class="mt-0 mb-3 rounded-lg bg-warning-soft px-3 py-2 text-label text-maintenance">
+              La última medición tiene más de 5 minutos.
+            </p>
+          }
+          <dl class="m-0 grid gap-3 grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))]">
             <div class="rounded-lg border border-solid border-brand/20 bg-brand-soft p-4">
               <dt class="text-label text-muted">Personas presentes en promedio</dt>
               <dd class="m-0 mt-1 text-metric font-semibold tabular-nums">
@@ -51,7 +64,7 @@
               <dd class="m-0 mt-1 text-metric font-semibold">{{ m.nivel_ocupacion ? (m.nivel_ocupacion | titlecase) : 'Sin nivel' }}</dd>
             </div>
           </dl>
-          <p class="mt-3 mb-0 text-label text-muted">Última captura · {{ fecha(m.ultima_ventana_fin) }} (Lima)</p>
+          <p class="mt-3 mb-0 text-label text-muted">Última medición del periodo · {{ fecha(m.ultima_ventana_fin, true) }} (Lima)</p>
           @if (m.estado_ocupacion !== 'disponible') {
             <p class="mt-1 mb-0 text-label text-muted">{{ estadoMedicion(m.estado_ocupacion) }}</p>
           }
@@ -73,6 +86,10 @@
         }
       </section>
 
+      @if (c.estado === 'activa') {
+        <app-video-en-vivo [url]="c.urlVideoEnVivo ?? null" />
+      }
+
       <section class="ui-card p-4 desktop:p-5" aria-labelledby="pronostico-camara">
         <h3 id="pronostico-camara" class="mt-0">Pronóstico de ocupación</h3>
         <app-api-state [loading]="pronosticoRequest.cargaInicial()" [error]="pronosticoRequest.error()"
@@ -90,7 +107,6 @@
         @if (estado(); as t) {
           <dl class="mt-4 mb-0 grid gap-3 desktop:grid-cols-3">
             <div><dt class="text-label text-muted">Última actividad (Lima)</dt><dd class="m-0 font-medium">{{ fecha(t.ultima_actividad) }}</dd></div>
-            <div><dt class="text-label text-muted">Última imagen procesada (Lima)</dt><dd class="m-0 font-medium">{{ fecha(t.ultima_muestra) }}</dd></div>
             <div><dt class="text-label text-muted">FPS efectivos</dt><dd class="m-0 font-medium">{{ t.fps_procesamiento === null ? 'Sin medición' : (t.fps_procesamiento | number:'1.0-2') }}</dd></div>
             <div><dt class="text-label text-muted">Edad de imagen desde la recepción</dt><dd class="m-0 font-medium">{{ t.edad_imagen_seg === null ? 'Sin medición' : (t.edad_imagen_seg | number:'1.0-2') + ' s' }}</dd></div>
           </dl>

@@ -7,8 +7,9 @@ import { DomSanitizer } from '@angular/platform-browser';
   template: `
     <section class="ui-card p-4 desktop:p-5" aria-labelledby="titulo-video-en-vivo">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <h3 id="titulo-video-en-vivo" class="m-0">Transmisión de la cámara</h3>
-        <button type="button" class="ui-focus cursor-pointer rounded-lg border border-solid border-field px-4 py-2"
+        <h3 id="titulo-video-en-vivo" class="m-0">Video de la cámara</h3>
+        <button type="button"
+          class="ui-focus cursor-pointer rounded-lg border-0 bg-brand px-4 py-2 text-label font-semibold text-white hover:bg-brand-hover disabled:cursor-default disabled:bg-canvas disabled:text-muted"
           [disabled]="!reproductor()" [attr.aria-expanded]="abierto()" aria-controls="video-en-vivo"
           (click)="abierto.set(!abierto())">
           {{ abierto() ? 'Cerrar video' : 'Ver en vivo' }}
@@ -16,8 +17,11 @@ import { DomSanitizer } from '@angular/platform-browser';
       </div>
       <div id="video-en-vivo">
         @if (reproductor(); as video) {
+          <p class="mt-3 mb-0 text-label text-muted">
+            {{ abierto() ? 'Visor abierto · el reproductor muestra el estado de la señal.' : 'Visor cerrado · la señal se solicita al abrirlo.' }}
+          </p>
           @if (abierto()) {
-            <iframe class="mt-4 block aspect-video w-full rounded-lg border-0 bg-black"
+            <iframe class="mx-auto mt-4 block aspect-video w-full rounded-lg border-0 bg-black desktop:max-w-[80dvh]"
               title="Video en vivo de la cámara" referrerpolicy="no-referrer"
               allow="autoplay; fullscreen; local-network; loopback-network" [src]="video.src"></iframe>
             <p class="mt-3 mb-0 text-label text-muted">

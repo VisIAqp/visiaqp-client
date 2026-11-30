@@ -124,6 +124,8 @@ export interface EstadoCamara {
   ultima_actividad: string | null;
   ultima_muestra: string | null;
   ultima_medicion: string | null;
+  inicio_ultima_medicion?: string | null;
+  promedio_ultima_medicion?: number | null;
   segundos_sin_actividad: number | null;
   fps_procesamiento: number | null;
   edad_imagen_seg: number | null;

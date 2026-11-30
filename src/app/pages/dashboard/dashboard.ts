@@ -1,3 +1,4 @@
+import { PersonasPipe } from '../../shared/personas.pipe';
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -27,7 +28,7 @@ import { addDays, exclusiveEnd, limaToday } from '../../core/api/dates';
 import { estadoMedicion, estadoOperativo, etiquetaEjecucion, mostrarFecha, rangoValido } from '../../core/api/metricas-presentacion';
 
 @Component({
-  selector: 'app-dashboard', imports: [CommonModule, FormsModule, RouterLink, ApiState, Pagination, GraficoOcupacion, GraficoZonas, PronosticoOcupacion, FiltrosOcupacion],
+  selector: 'app-dashboard', imports: [PersonasPipe, CommonModule, FormsModule, RouterLink, ApiState, Pagination, GraficoOcupacion, GraficoZonas, PronosticoOcupacion, FiltrosOcupacion],
   templateUrl: './dashboard.html',
   host: { class: 'block' },
 })
@@ -41,6 +42,7 @@ export class Dashboard implements OnInit {
   private ref = inject(DestroyRef);
   readonly request = new RequestState(this.ref);
   readonly resumenEstado = new RequestState(this.ref, true);
+  readonly zonasRecientes = new PanelMetricas<PuntoZona, PaginaOcupacionZonas>(this.ref, true);
   readonly serie = new PanelMetricas<PuntoSerie>(this.ref, true);
   readonly serieZonas = new PanelMetricas<PuntoZona, PaginaOcupacionZonas>(this.ref, true);
   readonly recienteEstado = new RequestState(this.ref, true);
@@ -113,12 +115,22 @@ export class Dashboard implements OnInit {
     return 'Sin datos para esta selección.';
   }
   ngOnInit() {
+    this.cargarZonasRecientes();
     this.cargar();
     const intervalo = this.config.pollMs * 2;
     timer(intervalo, intervalo).pipe(
       filter(() => !document.hidden && this.auth.validToken()),
       takeUntilDestroyed(this.ref),
-    ).subscribe(() => this.refrescarMetricas());
+    ).subscribe(() => {
+      this.zonasRecientes.refrescar();
+      this.refrescarMetricas();
+    });
+  }
+  cargarZonasRecientes(desplazamiento = 0) {
+    const panel = this.zonasRecientes;
+    panel.cargar(this.metricas.ocupacionZonas({ tipo_fuente: 'stream' }, 'comparacion_reciente', desplazamiento, 5), () => {
+      if (desplazamiento && !panel.filas.length) this.cargarZonasRecientes();
+    });
   }
   cargar() {
     this.request.run(forkJoin({ zonas: this.zonasApi.listar(), camaras: this.camarasApi.listar() }), (d) => {

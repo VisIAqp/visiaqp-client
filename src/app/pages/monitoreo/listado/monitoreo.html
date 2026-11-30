@@ -68,7 +68,7 @@
             @let promedio = tarjeta.estado?.promedio_ultima_medicion;
             @if (promedio != null) {
               <p class="my-0.5 text-label">
-                <strong class="text-title tabular-nums">{{ promedio | number:'1.0-1' }}</strong> personas en promedio
+                <strong class="text-title tabular-nums">{{ promedio | personas }}</strong> personas en promedio
               </p>
             }
             @if (tarjeta.estado?.ultima_medicion; as medicion) {

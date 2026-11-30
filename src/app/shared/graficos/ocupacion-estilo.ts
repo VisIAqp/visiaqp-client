@@ -1,5 +1,6 @@
 import { Chart, LegendOptions, TooltipItem } from 'chart.js';
 import { Camara } from '../../core/models/camara.model';
+import { formatearPersonas } from '../personas.pipe';
 
 interface SerieCamara {
   id_camara: number | null;
@@ -74,4 +75,10 @@ export const alternarCamara: LegendOptions<'line'>['onClick'] = (_evento, item, 
 
 export function detalleEjecucion(punto: TooltipItem<'line'>): string {
   return (punto.dataset as { detalle?: string }).detalle ?? '';
+}
+
+export function etiquetaPersonas(punto: { parsed: { y: number | null }; dataset: { label?: string } }): string {
+  const valor = punto.parsed.y;
+  if (valor == null) return 'Sin medición';
+  return `${punto.dataset.label ? punto.dataset.label + ': ' : ''}${formatearPersonas(valor)} personas`;
 }

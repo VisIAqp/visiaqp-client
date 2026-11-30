@@ -1,3 +1,4 @@
+import { PersonasPipe } from '../../shared/personas.pipe';
 import { Component, DestroyRef, inject, Input, OnChanges, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -16,7 +17,7 @@ import { FiltrosMetricas } from '../../core/models/metricas.model';
 import { ApiState } from '../../shared/api-state/api-state';
 import { Pagination } from '../../shared/pagination/pagination';
 
-@Component({ selector: 'app-contexto', imports: [CommonModule, FormsModule, RouterLink, ApiState, Pagination],
+@Component({ selector: 'app-contexto', imports: [PersonasPipe, CommonModule, FormsModule, RouterLink, ApiState, Pagination],
   templateUrl: './contexto.html', styleUrl: './contexto.css' })
 export class Contexto implements OnInit, OnChanges {
   @Input() filtros: FiltrosMetricas | null = null;

@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, effect, ElementRef, input, OnDestroy, viewChild } from '@angular/core';
 import { Chart } from 'chart.js/auto';
+import { etiquetaPersonas } from '../graficos/ocupacion-estilo';
 import { IndicadorPeriodo } from '../../core/models/indicador.model';
 
 interface PuntoOcupacion {
@@ -57,10 +58,11 @@ export class OcupacionHistorica implements AfterViewInit, OnDestroy {
         maintainAspectRatio: false,
         parsing: false,
         scales: {
-          y: { beginAtZero: true },
+          y: { beginAtZero: true, ticks: { precision: 0 } },
           x: { type: 'linear', ticks: { maxTicksLimit: 7, callback: (valor) => this.formatoEje.format(Number(valor)) } },
         },
         plugins: { tooltip: { callbacks: {
+          label: etiquetaPersonas,
           title: ([item]) => {
             const instante = item?.parsed.x;
             return instante == null ? '' : this.formato.format(instante);

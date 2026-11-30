@@ -1,3 +1,4 @@
+import { PersonasPipe } from '../personas.pipe';
 import { Component, input, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IndicatorQuery } from '../../core/api/indicator-query';
@@ -5,7 +6,7 @@ import { estadoMedicion } from '../../core/api/metricas-presentacion';
 import { Pagination } from '../pagination/pagination';
 @Component({
   selector: 'app-indicator-view',
-  imports: [CommonModule, Pagination],
+  imports: [PersonasPipe, CommonModule, Pagination],
   templateUrl: './indicator-view.html',
 })
 export class IndicatorView {

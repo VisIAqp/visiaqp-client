@@ -1,3 +1,4 @@
+import { PersonasPipe } from '../../../shared/personas.pipe';
 import { CommonModule, Location, ViewportScroller } from '@angular/common';
 import { afterNextRender, Component, computed, DestroyRef, inject, Injector, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -26,7 +27,7 @@ const MEDICION_ANTIGUA_MS = 5 * 60_000;
 
 @Component({
   selector: 'app-detalle-camara',
-  imports: [CommonModule, ApiState, EstadoCamaraBadge, VistaPronostico, GraficoPronostico, VideoEnVivo],
+  imports: [PersonasPipe, CommonModule, ApiState, EstadoCamaraBadge, VistaPronostico, GraficoPronostico, VideoEnVivo],
   templateUrl: './detalle-camara.html',
 })
 export class DetalleCamara implements OnInit {

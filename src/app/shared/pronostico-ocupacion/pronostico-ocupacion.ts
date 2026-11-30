@@ -1,4 +1,4 @@
-import { DecimalPipe } from '@angular/common';
+import { PersonasPipe } from '../personas.pipe';
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { mostrarFecha } from '../../core/api/metricas-presentacion';
@@ -6,7 +6,7 @@ import { PronosticoOcupacion as DatosPronostico } from '../../core/models/pronos
 
 @Component({
   selector: 'app-pronostico-ocupacion',
-  imports: [DecimalPipe, RouterLink],
+  imports: [PersonasPipe, RouterLink],
   templateUrl: './pronostico-ocupacion.html',
 })
 export class PronosticoOcupacion {

@@ -18,7 +18,7 @@ export class MetricasService {
       id_zona, id_camara, id_procesamiento, tipo_fuente,
     });
   }
-  ocupacionZonas(filtros: FiltrosMetricas, vista: 'historico' | 'reciente' | 'comparacion',
+  ocupacionZonas(filtros: Partial<FiltrosMetricas>, vista: 'historico' | 'reciente' | 'comparacion' | 'comparacion_reciente',
     desplazamiento = 0, limite = 200) {
     return this.api.get<PaginaOcupacionZonas>('/metricas/ocupacion-zonas', {
       ...filtros, vista, desplazamiento, limite,

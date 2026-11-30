@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, effect, ElementRef, input, OnDestroy, viewChild } from '@angular/core';
 import { Chart } from 'chart.js/auto';
+import { etiquetaPersonas } from '../../../shared/graficos/ocupacion-estilo';
 import { fechaMetrica } from '../../../core/api/metricas-presentacion';
 import { EstimacionOcupacion, PronosticoOcupacion } from '../../../core/models/pronostico.model';
 
@@ -73,11 +74,12 @@ export class GraficoPronostico implements AfterViewInit, OnDestroy {
               lineWidth: ({ tick }) => tick?.value === 0 ? 2 : 1,
             },
           },
-          y: { beginAtZero: true, title: { display: true, text: 'Personas en promedio' } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Personas en promedio' } },
         },
         plugins: {
           legend: { position: 'bottom', labels: { usePointStyle: true } },
           tooltip: { callbacks: {
+            label: etiquetaPersonas,
             title: ([item]) => {
               if (item?.parsed.x == null) return '';
               const fin = this.base + item.parsed.x * MINUTO_MS;

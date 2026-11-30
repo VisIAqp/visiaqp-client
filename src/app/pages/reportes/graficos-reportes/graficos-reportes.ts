@@ -1,3 +1,4 @@
+import { PersonasPipe } from '../../../shared/personas.pipe';
 import { DecimalPipe, TitleCasePipe } from '@angular/common';
 import { AfterViewInit, Component, computed, DestroyRef, effect, ElementRef, inject, input, OnDestroy, signal, untracked, viewChild } from '@angular/core';
 import { Chart } from 'chart.js/auto';
@@ -8,7 +9,6 @@ import { FiltrosMetricas, PatronZona } from '../../../core/models/metricas.model
 import { MetricasService } from '../../../core/services/metricas';
 import { ApiState } from '../../../shared/api-state/api-state';
 import { GraficoZonas } from '../../../shared/grafico-zonas/grafico-zonas';
-import { Contexto } from '../../contexto/contexto';
 
 const estilosNivel = {
   bajo: 'bg-success-soft text-success', medio: 'bg-warning-soft text-warning', alto: 'bg-danger-soft text-danger',
@@ -17,7 +17,7 @@ const coloresNivel: Record<string, string> = { bajo: 'success', medio: 'warning'
 
 @Component({
   selector: 'app-graficos-reportes',
-  imports: [ApiState, Contexto, DecimalPipe, GraficoZonas, TitleCasePipe],
+  imports: [PersonasPipe, ApiState, DecimalPipe, GraficoZonas, TitleCasePipe],
   templateUrl: './graficos-reportes.html',
 })
 export class GraficosReportes implements AfterViewInit, OnDestroy {
@@ -36,7 +36,6 @@ export class GraficosReportes implements AfterViewInit, OnDestroy {
   readonly dias = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
   readonly horas = Array.from({ length: 24 }, (_, i) => i);
   readonly estilosNivel = estilosNivel;
-  readonly verContexto = signal(false);
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('nivelesCanvas');
   private grafico?: Chart<'doughnut', number[]>;
 
@@ -56,7 +55,6 @@ export class GraficosReportes implements AfterViewInit, OnDestroy {
       untracked(() => {
         this.patron.reiniciar();
         this.horasMedidas.set([]);
-        this.verContexto.set(false);
         this.cargarPatron(filtros);
       });
     });

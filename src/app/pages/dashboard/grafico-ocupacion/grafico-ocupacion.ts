@@ -3,7 +3,7 @@ import { Chart } from 'chart.js/auto';
 import { fechaMetrica, prepararSeries } from '../../../core/api/metricas-presentacion';
 import { Camara } from '../../../core/models/camara.model';
 import { DatosOcupacionReciente, PuntoSerie, PuntoZona, VentanaOcupacion } from '../../../core/models/metricas.model';
-import { alternarCamara, camarasOcultas, colorOcupacion, detalleEjecucion, estiloCamara, etiquetasCamaras } from '../../../shared/graficos/ocupacion-estilo';
+import { etiquetaPersonas, alternarCamara, camarasOcultas, colorOcupacion, detalleEjecucion, estiloCamara, etiquetasCamaras } from '../../../shared/graficos/ocupacion-estilo';
 import { AgrupacionOcupacion, VistaOcupacion } from '../filtros-ocupacion/filtros-ocupacion';
 
 type Punto = { x: number; y: number | null; fin?: number };
@@ -58,7 +58,7 @@ export class GraficoOcupacion implements AfterViewInit, OnDestroy {
         responsive: true, maintainAspectRatio: false, parsing: false, animation: false, spanGaps: false,
         scales: {
           x: { type: 'linear', ticks: { maxTicksLimit: 8, callback: (valor) => this.formatoEje().format(Number(valor)) } },
-          y: { beginAtZero: true, title: { display: true, text: 'Personas presentes en promedio' } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Personas presentes en promedio' } },
         },
         plugins: {
           legend: {
@@ -75,6 +75,7 @@ export class GraficoOcupacion implements AfterViewInit, OnDestroy {
             },
           },
           tooltip: { callbacks: {
+            label: etiquetaPersonas,
             afterLabel: detalleEjecucion,
             title: ([punto]) => {
               if (punto?.parsed.x == null) return '';

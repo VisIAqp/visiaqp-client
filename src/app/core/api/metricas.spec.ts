@@ -98,6 +98,8 @@ describe('Dashboard y monitoreo con endpoints agregados', () => {
   it('cancela consultas anteriores si el nuevo rango es inválido', () => {
     const f = TestBed.createComponent(Dashboard);
     f.detectChanges(); catalogo(f);
+    const reciente = http.expectOne((r) => r.url.endsWith('/metricas/ocupacion-zonas') &&
+      r.params.get('vista') === 'comparacion_reciente');
     const anteriores = http.match((r) => r.url.includes('/metricas/'));
     expect(anteriores.length).toBe(4);
     f.componentInstance.desde = '2026-10-01';
@@ -105,6 +107,8 @@ describe('Dashboard y monitoreo con endpoints agregados', () => {
     f.componentInstance.buscar();
     f.detectChanges();
     expect(anteriores.every((r) => r.cancelled)).toBeTrue();
+    expect(reciente.cancelled).toBeFalse();
+    reciente.flush(pagina());
     expect(f.componentInstance.resumen).toBeNull();
     http.expectNone((r) => r.url.includes('/metricas/'));
     f.detectChanges();

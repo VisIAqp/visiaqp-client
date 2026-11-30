@@ -1,3 +1,4 @@
+import { PersonasPipe } from '../personas.pipe';
 import { DecimalPipe } from '@angular/common';
 import { AfterViewInit, Component, DestroyRef, effect, ElementRef, inject, input, OnDestroy, OnInit, untracked, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -10,7 +11,7 @@ import { Auth } from '../../core/auth/auth';
 import { FiltrosMetricas, PuntoZona } from '../../core/models/metricas.model';
 import { MetricasService } from '../../core/services/metricas';
 import { ApiState } from '../api-state/api-state';
-import { colorOcupacion } from '../graficos/ocupacion-estilo';
+import { etiquetaPersonas, colorOcupacion } from '../graficos/ocupacion-estilo';
 import { Pagination } from '../pagination/pagination';
 
 type Vista = 'historico' | 'reciente' | 'comparacion';
@@ -18,7 +19,7 @@ type Punto = { x: number; y: number | null };
 
 @Component({
   selector: 'app-grafico-zonas',
-  imports: [ApiState, DecimalPipe, Pagination],
+  imports: [PersonasPipe, ApiState, DecimalPipe, Pagination],
   templateUrl: './grafico-zonas.html',
 })
 export class GraficoZonas implements OnInit, AfterViewInit, OnDestroy {
@@ -74,9 +75,10 @@ export class GraficoZonas implements OnInit, AfterViewInit, OnDestroy {
             type: 'linear', ticks: { maxTicksLimit: 7, callback: (valor) => this.vista() === 'reciente'
               ? this.formatoHora.format(Number(valor)) : mostrarFecha(new Date(Number(valor)).toISOString()) },
           },
-          y: { beginAtZero: true, title: { display: true, text: 'Personas en promedio por cámara' } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Personas en promedio por cámara' } },
         },
         plugins: { legend: { display: !barras, position: 'bottom' }, tooltip: { callbacks: {
+          label: etiquetaPersonas,
           title: ([item]) => !item || item.parsed.x === null ? '' : barras ? item.label
             : mostrarFecha(new Date(item.parsed.x).toISOString()),
         } } },

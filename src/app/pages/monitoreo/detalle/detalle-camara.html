@@ -52,7 +52,7 @@
             <div class="rounded-lg border border-solid border-brand/20 bg-brand-soft p-4">
               <dt class="text-label text-muted">Personas presentes en promedio</dt>
               <dd class="m-0 mt-1 text-metric font-semibold tabular-nums">
-                {{ m.promedio_presentes === null ? 'Sin medición' : (m.promedio_presentes | number:'1.0-2') }}
+                {{ m.promedio_presentes === null ? 'Sin medición' : (m.promedio_presentes | personas) }}
               </dd>
             </div>
             <div class="rounded-lg border border-solid border-divider p-4">
@@ -82,7 +82,7 @@
             </p>
           </details>
         } @else if (medicionRequest.actualizado() || (actividadRequest.actualizado() && !estado()?.id_procesamiento)) {
-          <p class="mb-0 text-muted">Sin medición disponible. Un cero indica que se observó el área sin personas.</p>
+          <p class="mb-0 text-muted">Sin medición disponible. Un cero exacto indica que se observó el área sin personas.</p>
         }
       </section>
 

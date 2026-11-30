@@ -20,7 +20,7 @@
                   @let fila = celda(d, hora);
                   <td class="h-9 min-w-10 rounded-sm text-center" [class]="fila ? estilosNivel[fila.nivel_ocupacion] : 'bg-canvas text-muted'"
                     [attr.title]="fila ? 'Nivel ' + fila.nivel_ocupacion : 'Sin medición'">
-                    {{ fila ? (fila.promedio_presentes | number:'1.0-1') : '—' }}
+                    {{ fila ? (fila.promedio_presentes | personas) : '—' }}
                   </td>
                 }
               </tr>
@@ -53,17 +53,4 @@
       }
     </section>
   </div>
-
-  <section class="ui-card p-4 desktop:p-5 print:hidden" aria-labelledby="titulo-contexto">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h3 id="titulo-contexto" class="m-0">Clima y calendario</h3>
-      <button type="button" class="ui-focus cursor-pointer rounded-lg border border-solid border-field bg-white px-3 py-2"
-        [attr.aria-expanded]="verContexto()" aria-controls="detalle-contexto" (click)="verContexto.set(!verContexto())">
-        {{ verContexto() ? 'Ocultar contexto' : 'Ver contexto' }}
-      </button>
-    </div>
-    <div id="detalle-contexto">
-      @if (verContexto()) { <app-contexto [filtros]="filtros()" /> }
-    </div>
-  </section>
 </section>

@@ -1,4 +1,5 @@
-import { DecimalPipe, Location, ViewportScroller } from '@angular/common';
+import { PersonasPipe } from '../../../shared/personas.pipe';
+import { Location, ViewportScroller } from '@angular/common';
 import { afterNextRender, Component, computed, DestroyRef, inject, Injector, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -25,7 +26,7 @@ interface EstadoListado {
 
 @Component({
   selector: 'app-monitoreo',
-  imports: [RouterLink, FormsModule, DecimalPipe, ApiState, EstadoCamaraBadge],
+  imports: [PersonasPipe, RouterLink, FormsModule, ApiState, EstadoCamaraBadge],
   templateUrl: './monitoreo.html',
 })
 export class Monitoreo implements OnInit {

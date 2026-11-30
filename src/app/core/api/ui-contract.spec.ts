@@ -84,7 +84,7 @@ describe('Integrated page behavior with HTTP test responses', () => {
     http.expectOne(base + '/zonas').flush([zone]);
     http.expectOne(base + '/admin/camaras').flush([camera]);
     const consultas = http.match((r) => r.url.includes('/metricas/'));
-    expect(consultas.length).toBe(6);
+    expect(consultas.some((consulta) => consulta.request.params.get('vista') === 'comparacion_reciente')).toBeTrue();
     for (const consulta of consultas) {
       expect(consulta.request.params.has('id_zona')).toBeFalse();
       if (consulta.request.url.endsWith('/resumen')) {
@@ -100,7 +100,7 @@ describe('Integrated page behavior with HTTP test responses', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.zonaSeleccionada).toBe(0);
     expect(fixture.nativeElement.textContent).toContain('Zona contrato');
-    expect(fixture.nativeElement.textContent).toContain('No hay series');
+    expect(fixture.nativeElement.textContent).toContain('No hay mediciones de ocupación por zona en los últimos 60 minutos.');
     fixture.destroy();
   });
   it('hides camera writes from analysts', () => {

@@ -75,6 +75,7 @@ export interface PuntoZona {
   periodo_inicio: string;
   promedio_presentes: number;
   camaras_con_medicion: number;
+  ultima_medicion?: string | null;
 }
 export interface PatronZona {
   dia_semana: number;

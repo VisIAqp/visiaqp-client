@@ -43,7 +43,7 @@
                 {{ fila.periodoInicio | date:(fila.periodoTipo === 'hora' ? 'dd/MM/yyyy HH:mm' : 'dd/MM/yyyy'):'-0500' }}
               </td>
               <td class="ui-table-cell px-3 py-2 print:px-1">
-                {{ fila.promedioPresentes == null ? 'Sin medición' : (fila.promedioPresentes | number:'1.0-2') }}
+                {{ fila.promedioPresentes == null ? 'Sin medición' : (fila.promedioPresentes | personas) }}
               </td>
               <td class="ui-table-cell px-3 py-2 print:px-1">{{ fila.maxPresentes ?? '—' }}</td>
               <td class="ui-table-cell px-3 py-2 print:px-1">
@@ -60,7 +60,7 @@
               </td>
               @if (conConteos) {
                 <td class="ui-table-cell px-3 py-2 print:px-1">{{ fila.totalPeatones | number }}</td>
-                <td class="ui-table-cell px-3 py-2 print:px-1">{{ fila.promedioPeatones | number:'1.0-2' }}</td>
+                <td class="ui-table-cell px-3 py-2 print:px-1">{{ fila.promedioPeatones | personas }}</td>
                 <td class="ui-table-cell px-3 py-2 print:px-1">{{ fila.maxPeatones | number }}</td>
               }
             </tr>

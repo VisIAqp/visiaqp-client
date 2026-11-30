@@ -30,7 +30,7 @@
               <tr>
                 @if (vista() !== 'comparacion') { <td class="ui-table-cell py-2">{{ fecha(fila.periodo_inicio) }}</td> }
                 <td class="ui-table-cell py-2">{{ fila.nombre_zona }}</td>
-                <td class="ui-table-cell py-2">{{ fila.promedio_presentes | number:'1.0-2' }}</td>
+                <td class="ui-table-cell py-2">{{ fila.promedio_presentes | personas }}</td>
                 <td class="ui-table-cell py-2">{{ fila.camaras_con_medicion | number }}</td>
               </tr>
             }

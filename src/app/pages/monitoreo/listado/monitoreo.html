@@ -1,0 +1,93 @@
+<section class="mx-auto min-w-0 max-w-page">
+  <header class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="m-0">Cámaras habilitadas</h2>
+    <button type="button" class="ui-focus cursor-pointer rounded-lg border border-solid border-field bg-white px-4 py-2"
+      [disabled]="catalogoRequest.loading() || actividadRequest.loading()" (click)="actualizar()">
+      Actualizar
+    </button>
+  </header>
+
+  <app-api-state [loading]="catalogoRequest.cargaInicial()" [error]="catalogoRequest.error()"
+    [actualizado]="catalogoRequest.actualizado()" (retry)="cargarCatalogo()" />
+  <app-api-state [error]="actividadRequest.error()" [actualizado]="actividadRequest.actualizado()"
+    (retry)="cargarActividad()" />
+
+  @if (catalogoRequest.actualizado() && zonasVisibles().length) {
+    <div class="ui-card mb-4 flex flex-wrap items-end gap-x-4 gap-y-3 p-3 desktop:px-4">
+      <label class="grid min-w-0 gap-1 text-label font-medium max-sm:w-full">
+        Zona
+        <select class="ui-field w-full text-label sm:min-w-40"
+          [ngModel]="zonaSeleccionada()" (ngModelChange)="zonaSeleccionada.set($event)">
+          <option [ngValue]="0">Todas las zonas</option>
+          @for (zona of zonasVisibles(); track zona[0]) {
+            <option [ngValue]="zona[0]">{{ zona[1] }}</option>
+          }
+        </select>
+      </label>
+      @let estado = estadoSeleccionado();
+      @let total = resumen();
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por estado del motor">
+        <button type="button" class="ui-focus min-h-10 cursor-pointer rounded-lg border border-solid border-divider px-3 text-label"
+          [class]="estado === 'todos' ? 'bg-brand-soft font-semibold text-brand' : 'bg-white text-content hover:bg-hover'"
+          [attr.aria-pressed]="estado === 'todos'" (click)="estadoSeleccionado.set('todos')">
+          Todas <span class="ml-1 tabular-nums">{{ total.total }}</span>
+        </button>
+        <button type="button" class="ui-focus min-h-10 cursor-pointer rounded-lg border border-solid border-divider px-3 text-label"
+          [class]="estado === 'reportando' ? 'bg-brand-soft font-semibold text-brand' : 'bg-white text-content hover:bg-hover'"
+          [attr.aria-pressed]="estado === 'reportando'" (click)="estadoSeleccionado.set('reportando')">
+          Recibiendo imágenes <span class="ml-1 tabular-nums">{{ total.reportando }}</span>
+        </button>
+        <button type="button" class="ui-focus min-h-10 cursor-pointer rounded-lg border border-solid border-divider px-3 text-label"
+          [class]="estado === 'revision' ? 'bg-brand-soft font-semibold text-brand' : 'bg-white text-content hover:bg-hover'"
+          [attr.aria-pressed]="estado === 'revision'" (click)="estadoSeleccionado.set('revision')">
+          Para revisar <span class="ml-1 tabular-nums">{{ total.revision }}</span>
+        </button>
+      </div>
+      @if (filtrosActivos()) {
+        <button type="button" class="ui-focus min-h-10 cursor-pointer rounded-lg border-0 bg-transparent px-2 text-label font-medium text-brand hover:underline"
+          (click)="limpiarFiltros()">Limpiar filtros</button>
+      }
+    </div>
+  }
+
+  <ul class="m-0 grid grid-cols-1 list-none gap-4 p-0 desktop:grid-cols-2 expanded:grid-cols-3" role="list">
+    @for (tarjeta of tarjetasVisibles(); track tarjeta.camara.id) {
+      <li class="flex min-w-0">
+        <a class="ui-card ui-focus box-border flex w-full min-w-0 flex-col gap-3 p-4 text-content no-underline hover:border-brand hover:bg-hover"
+          [routerLink]="['/monitoreo', tarjeta.camara.id]" [state]="origenDetalle" (click)="guardarPosicion($event)">
+          <div class="min-w-0">
+            <h3 class="m-0 wrap-anywhere">{{ tarjeta.camara.nombre }}</h3>
+            <p class="m-0 wrap-anywhere text-label text-muted">{{ tarjeta.zona }}</p>
+          </div>
+          <div>
+            <app-estado-camara-badge [estado]="tarjeta.estado?.estado_operativo"
+              [faltaArea]="!tarjeta.camara.zonePolygon" [cargando]="actividadRequest.cargaInicial()" />
+          </div>
+          <div class="mt-auto border-0 border-t border-solid border-divider pt-3">
+            <p class="m-0 text-label text-muted">Última medición de ocupación</p>
+            @let promedio = tarjeta.estado?.promedio_ultima_medicion;
+            @if (promedio != null) {
+              <p class="my-0.5 text-label">
+                <strong class="text-title tabular-nums">{{ promedio | personas }}</strong> personas en promedio
+              </p>
+            }
+            @if (tarjeta.estado?.ultima_medicion; as medicion) {
+              <p class="m-0 text-label text-muted"
+                [attr.title]="tarjeta.estado?.inicio_ultima_medicion ? fecha(tarjeta.estado?.inicio_ultima_medicion, true) + ' a ' + fecha(medicion, true) : null">
+                {{ fecha(medicion, true) }} (Lima)
+              </p>
+            } @else {
+              <p class="m-0 text-label text-muted">{{ actividadRequest.actualizado() ? 'Sin medición reciente' : 'Medición no disponible' }}</p>
+            }
+          </div>
+        </a>
+      </li>
+    } @empty {
+      @if (catalogoRequest.actualizado()) {
+        <li class="ui-card col-span-full p-5 text-muted">
+          {{ filtrosActivos() ? 'No hay cámaras que coincidan con los filtros.' : 'No hay cámaras habilitadas.' }}
+        </li>
+      }
+    }
+  </ul>
+</section>

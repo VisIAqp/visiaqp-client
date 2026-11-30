@@ -1,0 +1,124 @@
+<section class="mx-auto grid min-w-0 max-w-page gap-4">
+  <header class="flex flex-wrap items-center justify-between gap-3">
+    <h2 class="m-0">Catálogo de cámaras</h2>
+    @if (auth.isAdmin()) {
+      <a routerLink="/camaras/nueva" class="ui-focus rounded-lg bg-brand px-4 py-2.5 text-white no-underline hover:bg-brand-hover">
+        Nueva cámara
+      </a>
+    }
+  </header>
+  @if (nombreZonaFiltrada(); as nombre) {
+    <div class="flex flex-wrap items-center gap-2 text-label">
+      <span class="rounded-full bg-brand-soft px-3 py-1 text-brand">{{ nombre }}</span>
+      <a routerLink="/camaras" class="ui-focus rounded-sm text-brand">Ver todas las cámaras</a>
+    </div>
+  }
+  <app-api-state [loading]="request.cargaInicial()" [error]="request.error()"
+    [actualizado]="request.actualizado()" (retry)="cargar()" />
+  <app-api-state [error]="saving.error()" [retryable]="false" />
+  @if (mensaje()) { <p class="m-0 rounded-lg bg-success-soft p-3 text-label text-success" role="status">{{ mensaje() }}</p> }
+
+  @if (request.actualizado()) {
+    <section class="grid min-w-0 gap-3 wide:ui-card wide:block wide:overflow-hidden" aria-label="Directorio de cámaras">
+      <div class="ui-card flex flex-wrap items-end justify-between gap-3 px-4 py-3 wide:rounded-none wide:border-0 wide:px-5">
+        <app-busqueda-catalogo class="block w-full max-w-sm" etiqueta="Buscar cámara o zona" [(texto)]="busqueda" />
+        <p class="m-0 text-label text-muted">{{ filas().length }} de {{ camarasEnZona().length }} cámaras</p>
+      </div>
+      @if (filas().length) {
+        <ul class="m-0 grid grid-cols-1 list-none gap-3 p-0 wide:hidden" aria-label="Listado de cámaras">
+          @for (fila of filas(); track fila.camara.id) {
+            @let c = fila.camara;
+            @let estado = configuraciones[c.estado];
+            <li class="ui-card box-border w-full p-4">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div class="min-w-0 flex-[1_1_10rem]">
+                  <h3 class="m-0 wrap-anywhere text-panel font-semibold">{{ c.nombre }}</h3>
+                  <p class="mt-0.5 mb-0 wrap-anywhere text-label text-muted">
+                    {{ fila.zona }} · {{ c.tipo === 'fija' ? 'Fija' : 'Móvil' }}
+                  </p>
+                </div>
+                <span class="inline-flex rounded-full px-2.5 py-1 text-caption font-semibold"
+                  [class]="estado.estilo">{{ estado.etiqueta }}</span>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-0 border-t border-solid border-divider pt-2">
+                <div class="min-w-0 text-label">
+                  @if (!c.tieneUrlStream) { <span class="block font-medium text-maintenance">Fuente sin configurar</span> }
+                  @if (!c.zonePolygon) { <span class="block font-medium text-maintenance">Área sin configurar</span> }
+                  @if (c.tieneUrlStream && c.zonePolygon) { <span class="block">Fuente y área configuradas</span> }
+                  <span class="block text-muted">Reporte cada {{ c.intervaloMuestreoSeg }} s</span>
+                </div>
+                @if (auth.isAdmin()) {
+                  <div class="flex flex-wrap items-center gap-2">
+                    <a class="ui-focus inline-flex min-h-11 items-center rounded-lg px-3 text-label font-semibold text-brand no-underline hover:underline"
+                      [routerLink]="['/camaras', c.id, 'editar']" [attr.aria-label]="'Editar cámara ' + c.nombre">Editar</a>
+                    <button type="button"
+                      class="ui-focus min-h-11 cursor-pointer rounded-lg border border-solid border-field bg-white px-3 text-label"
+                      [disabled]="saving.loading()" (click)="cambiarEstado(c)"
+                      [attr.aria-label]="(c.estado === 'activa' ? 'Desactivar cámara ' : 'Activar cámara ') + c.nombre">
+                      {{ c.estado === 'activa' ? 'Desactivar' : 'Activar' }}
+                    </button>
+                  </div>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+        <div class="ui-focus hidden overflow-x-auto wide:block" tabindex="0" role="region" aria-label="Listado de cámaras">
+          <table class="w-full min-w-table border-collapse text-label">
+            <thead><tr>
+              <th class="ui-table-cell py-3 text-caption text-muted" scope="col">Cámara</th>
+              <th class="ui-table-cell py-3 text-caption text-muted" scope="col">Zona</th>
+              <th class="ui-table-cell py-3 text-caption text-muted" scope="col">Estado</th>
+              <th class="ui-table-cell py-3 text-caption text-muted" scope="col">Configuración</th>
+              @if (auth.isAdmin()) { <th class="ui-table-cell py-3 text-caption text-muted" scope="col">Acciones</th> }
+            </tr></thead>
+            <tbody>
+              @for (fila of filas(); track fila.camara.id) {
+                @let c = fila.camara;
+                @let estado = configuraciones[c.estado];
+                <tr>
+                  <td class="ui-table-cell py-3">
+                    <span class="block wrap-anywhere font-medium">{{ c.nombre }}</span>
+                    <small class="text-muted">{{ c.tipo === 'fija' ? 'Fija' : 'Móvil' }}</small>
+                  </td>
+                  <td class="ui-table-cell py-3">{{ fila.zona }}</td>
+                  <td class="ui-table-cell py-3">
+                    <span class="inline-flex rounded-full px-2.5 py-1 text-caption font-semibold" [class]="estado.estilo">{{ estado.etiqueta }}</span>
+                  </td>
+                  <td class="ui-table-cell py-3">
+                    @if (!c.tieneUrlStream) { <span class="block font-medium text-warning">Fuente sin configurar</span> }
+                    @if (!c.zonePolygon) { <span class="block font-medium text-warning">Área sin configurar</span> }
+                    @if (c.tieneUrlStream && c.zonePolygon) { <span class="block">Fuente y área configuradas</span> }
+                    <small class="text-muted">Reporte cada {{ c.intervaloMuestreoSeg }} s</small>
+                  </td>
+                  @if (auth.isAdmin()) {
+                    <td class="ui-table-cell py-3">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <a class="ui-focus rounded-sm font-semibold text-brand no-underline hover:underline"
+                          [routerLink]="['/camaras', c.id, 'editar']">Editar</a>
+                        <button type="button" class="ui-focus cursor-pointer rounded-lg border border-solid border-field bg-white px-3 py-2"
+                          [disabled]="saving.loading()" (click)="cambiarEstado(c)">
+                          {{ c.estado === 'activa' ? 'Desactivar' : 'Activar' }}
+                        </button>
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="ui-card m-0 p-4 text-label text-muted wide:rounded-none wide:border-0 wide:px-5">
+          @if (camarasEnZona().length) {
+            No hay cámaras para esta búsqueda.
+          } @else if (zonaId() !== null) {
+            No hay cámaras registradas en esta zona.
+          } @else {
+            No hay cámaras registradas.
+          }
+        </p>
+      }
+    </section>
+  }
+</section>
